@@ -1,0 +1,163 @@
+---
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    code-fold: true
+---
+## Before we start {.smaller}
+:::: {.columns}
+::: {.column width="50%" .tiny}
+### Mac
+- Run `git --version` and click install if prompted
+- You may need to run `xcode-select --install`
+:::
+
+::: {.column width="50%"}
+### Windows
+
+- Install [Git for Windows](https://git-scm.com/download/win)
+- Click through the installer, and make sure to select '*Git from the command line and also from 3rd-party software*'
+:::
+::::
+
+
+## Who uses Git(hub)^[Git is actually just a program on your computer. Github is a platform that hosts Git repositories in the cloud. I will talk about both, at the same time]? Why? {.smaller}
+::: {.incremental}
+- Project history
+- Allows you to break your code (and then fix it)
+- Back up your work
+- Collaborate on projects 
+- Share your work
+This [video](https://www.youtube.com/watch?v=eWxxfttcMts) is an excellent introduction to Git and Github and worth a watch if you want to learn more (here are the [slides](https://files.speakerdeck.com/presentations/c590073c749c42adaf9d0f664f0a0075/git-for-designers.pdf))
+:::
+
+## A couple of notes: {.smaller .scrollable}
+- Much of this presentation is based on the RStudio [tutorial](https://happygitwithr.com), and also this website: [R for the Rest of Us](https://rfortherestofus.com/2021/02/how-to-use-git-github-with-r)
+- To that end, this is a very R/RStudio centric tutorial. [Here](https://learn.github.com/skills) is a more general tutorial from Github, or just google "Github tutoral" 
+- Some jargon: <br>
+  **Repository**: project folder <br>
+  **Commit**: a snapshot of your repository <br>
+  **Hash**: a unique identifier for a commit <br>
+  **Checkout**: switch to a different branch or commit <br>
+  **Branch**: a movable label that points to a commit <br>
+  **Merge**: combine two branches <br>
+  **Remote**: a computer that hosts your repository (e.g. Github) <br>
+  **Push**: send your commits to a remote repository <br>
+  **Pull**: fetch and merge commits from a remote repository <br>
+  **Clone**: create a local copy of a remote repository <br>
+
+
+## Setup steps {.smaller}
+Create a Github account: [link](https://github.com) <br>
+(optional) Verify your account as educational: [link](https://github.com/settings/education/benefits?locale=en-US)
+
+:::: {.columns}
+::: {.column width="50%" .tiny}
+### Mac
+- Run `git --version` and click install if prompted
+- You may need to run `xcode-select --install`
+:::
+
+::: {.column width="50%"}
+### Windows
+
+- Install [Git for Windows](https://git-scm.com/download/win)
+- Click through the installer, and make sure to select '*Git from the command line and also from 3rd-party software*'
+:::
+::::
+
+
+## Setup steps (into RStudio now)
+#### Configure Git
+```r
+## install.packages("usethis")
+
+library(usethis)
+use_git_config(user.name = "Jane Doe", user.email = "jane@example.org")
+
+## The email must be the one used for your Github account
+
+```
+- You can also install a Git client; see [here](https://happygitwithr.com/git-client) for options
+
+#### Setup SSH
+```r
+usethis::create_github_token()
+# Create token in browser that opens, and copy the token (text string) to your clipboard
+
+# Then run this command, and paste the token when prompted
+# install.packages("gitcreds") # Should be installed with usethis
+gitcreds::gitcreds_set()
+
+```
+
+## Checkpoint {.smaller}
+We now:
+
+- Have a Github account
+- Have Git installed on our computer
+- Have Git configured with our name and email
+- Have an SSH key set up to authenticate with Github
+
+I have divided the next steps into three (seperate-ish) sections:
+
+- Start a new project
+- Copy an existing repository from Github 
+- Upload an existing project on our computer to Github
+
+
+
+
+## Start a new project {.smaller}
+- Go to the 'Repositories' tab on the Github homepage and click "New" to create a new repository. Follow the steps, and make sure to initialize the repository with a README file and a .gitignore file (you can choose R from the dropdown menu for the .gitignore template)
+- After creating the repository, click the green "Code" button and copy the URL
+- In RStudio, run the following code, replacing the URL with the one from your repository:
+```r
+usethis::create_from_github(
+  "https://github.com/YOU/YOUR_REPO.git", # Replace the URL with the one from your repository
+  destdir = "~/path/to/where/you/want/the/local/repo/" # Replace with the path to where you want to save the local copy of the repository on your computer
+)
+```
+- Make some changes (e.g. add a test.R file with some code in it)
+- Click pull to get latest changes from Github (good practice)
+- Go to the Git tab in RStudio, check the box next to the file you changed, and click "Commit"
+- In the commit message box, write a message describing your changes (e.g. "Added test.R file") and click "Commit"
+- Finally, click "Push" to send your changes to Github (check the online repo to see they have changed!)
+
+
+
+## Copy an existing repository from github (setup continued) {.smaller}
+- Go to the repository you want to copy on Github [e.g. this one?](https://github.com/will02-code/hacky-hour-demo)
+- In RStudio, run the following code, replacing the URL with the one from the repository you want to copy:
+```r
+usethis::create_from_github(
+  "will02-code/hacky-hour-demo", 
+  destdir = "~/path/to/where/you/want/the/local/repo/"
+  )#This function does some setup behind the scenes which is why I recommend it. 
+   #You can do this in the terminal, or in RStudio
+```
+- Depending on access, this will either 'fork' the repo (make a copy on your Github account) and clone that repo, or just clone the repo if you have write access^[We will come back to this if we have time]
+
+
+
+## Upload an existing project on our computer to Github {.smaller}
+- Two options here:
+1. Create a blank repository on Github, copy it to your computer (see previous section), and then copy your existing project files into that folder
+2. Start using Git in your existing project, and then copy it to Github (this is the method I will show you)
+- In RStudio, open the project you want to upload to Github 
+- Run this code `usethis::use_git()`. It will prompt an RStudio restart
+- Go to the Git tab in RStudio, check the box next to the files you want to upload, and click "Commit"
+- In the commit message box, write a message describing your changes (e.g. "Initial commit") and click "Commit"
+- Run this code `usethis::use_github()`
+
+## Collaborate on a project {.smaller}
+- If you have write access to a repository, you can just clone it, make changes, and push those changes back to the repository (see previous sections)
+- If you don't have write access, you can fork the repository (make a copy on your Github account), clone that repository, make changes, push those changes to your forked repository, and then create a pull request to ask the original repository owner to merge your changes into their repository
+- This is a common workflow for open source projects, where many people contribute to a project that they don't have write access to
+
+
+
+
+
+
